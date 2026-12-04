@@ -1700,7 +1700,9 @@
           call tridmat(tcu,tcc,tcl,nlayer,hm,rhs,t1do,t1dn,difft, i,j)
 !
 ! --- s solution
-          ghatflux=-salflx(i,j)*svref
+! --- surface salinity flux as in the buoyancy flux: the actual salt flux
+! --- plus the water flux as a salinity flux (virtual, or dilution)
+          ghatflux=-(salflx(i,j)-wtrflx(i,j)*saln(i,j,1,n))*svref
           call tridcof(diffs,tri,nlayer,tcu,tcc,tcl)
           call tridrhs(hm,s1do,diffs,ghat,ghatflux,tri,nlayer,rhs)
           call tridmat(tcu,tcc,tcl,nlayer,hm,rhs,s1do,s1dn,diffs, i,j)
@@ -3356,7 +3358,9 @@
       enddo
 !
 ! --- s solution
-      ghatflux=-salflx(i,j)*svref
+! --- surface salinity flux as in the buoyancy flux: the actual salt flux
+! --- plus the water flux as a salinity flux (virtual, or dilution)
+      ghatflux=-(salflx(i,j)-wtrflx(i,j)*saln(i,j,1,n))*svref
       call tridcof(diffs,tri,nlayer,tcu,tcc,tcl)
       call tridrhs(hm,s1do,diffs,ghat,ghatflux,tri,nlayer,rhs)
       call tridmat(tcu,tcc,tcl,nlayer,hm,rhs,s1do,s1dn,diffs, i,j)
