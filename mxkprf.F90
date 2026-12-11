@@ -502,6 +502,8 @@
 ! --- which is slightly different to the Danabasoglu/Large approach.
 ! -------------------------------------------------------------
 !
+      logical, parameter :: old_ssflux=.false.  !usually .false.
+!
       real, parameter :: difmax = 9999.0e-4  !maximum diffusion/viscosity
       real, parameter :: dp0bbl =   20.0     !truncation dist. for bot. b.l.
       real, parameter :: ricrb  =    0.45    !critical bulk Ri for bot. b.l.
@@ -1700,7 +1702,13 @@
           call tridmat(tcu,tcc,tcl,nlayer,hm,rhs,t1do,t1dn,difft, i,j)
 !
 ! --- s solution
-          ghatflux=-salflx(i,j)*svref
+          if     (old_ssflux) then
+            ghatflux=-salflx(i,j)*svref
+          else
+! --- surface salinity flux as in the buoyancy flux: the actual salt flux
+! --- plus the water flux as a salinity flux (virtual, or dilution)
+            ghatflux=-(salflx(i,j)-wtrflx(i,j)*saln(i,j,1,n))*svref
+          endif
           call tridcof(diffs,tri,nlayer,tcu,tcc,tcl)
           call tridrhs(hm,s1do,diffs,ghat,ghatflux,tri,nlayer,rhs)
           call tridmat(tcu,tcc,tcl,nlayer,hm,rhs,s1do,s1dn,diffs, i,j)
@@ -3240,6 +3248,8 @@
 ! --- vertical coordinate is z negative below the ocean surface
 ! -------------------------------------------------------------
 !
+      logical, parameter :: old_ssflux=.false.  !usually .false.
+!
 ! --- perform the final vertical mixing at p points
 !
 ! --- local 1-d arrays for matrix solution
@@ -3356,7 +3366,13 @@
       enddo
 !
 ! --- s solution
-      ghatflux=-salflx(i,j)*svref
+      if     (old_ssflux) then
+        ghatflux=-salflx(i,j)*svref
+      else
+! --- surface salinity flux as in the buoyancy flux: the actual salt flux
+! --- plus the water flux as a salinity flux (virtual, or dilution)
+        ghatflux=-(salflx(i,j)-wtrflx(i,j)*saln(i,j,1,n))*svref
+      endif
       call tridcof(diffs,tri,nlayer,tcu,tcc,tcl)
       call tridrhs(hm,s1do,diffs,ghat,ghatflux,tri,nlayer,rhs)
       call tridmat(tcu,tcc,tcl,nlayer,hm,rhs,s1do,s1dn,diffs, i,j)
